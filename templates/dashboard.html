@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% block title %}Dashboard · SCA{% endblock %}{% block content %}
+<h1>SOC Dashboard</h1>
+<div class="grid4">
+  <div class="card"><div class="num">{{ stats.total_scans }}</div><div class="lbl">Total scans</div></div>
+  <div class="card crit"><div class="num">{{ stats.critical }}</div><div class="lbl">Critical</div></div>
+  <div class="card high"><div class="num">{{ stats.high }}</div><div class="lbl">High</div></div>
+  <div class="card warn"><div class="num">{{ stats.unacked_alerts }}</div><div class="lbl">Open alerts</div></div>
+</div>
+<div class="panel">
+  <h2>Quick actions</h2>
+  <div class="btnrow">
+    <a class="btn" href="/phishing">🔗 Paste URL/Message</a>
+    <a class="btn" href="/phishing#gmail">📧 Gmail</a>
+    <a class="btn" href="/malware">📁 Upload File</a>
+    <a class="btn" href="/network">🌐 IP/Domain</a>
+  </div>
+  <p class="muted">VirusTotal: {{ '✅ configured (real verdicts)' if vt else '⚠️ not configured (heuristics only — set VIRUSTOTAL_API_KEY)' }} ·
+  Gmail: {{ '✅ connected' if gmail.connected else ('⚠️ session expired — reconnect' if gmail.expired else ('⚠️ not connected' if gmail.configured else '⚠️ manual only')) }}</p>
+</div>
+<div class="cols">
+<div class="panel"><h2>Recent scans</h2>
+<table><tr><th>ID</th><th>Module</th><th>Input</th><th>Level</th><th>Score</th></tr>
+{% for s in stats.recent %}<tr><td>{{ s.id }}</td><td>{{ s.module }}</td><td class="cut">{{ s.input_summary }}</td>
+<td><span class="badge {{ s.risk_level }}">{{ s.risk_level }}</span></td><td>{{ s.risk_score }}</td></tr>{% else %}
+<tr><td colspan="5" class="muted">No scans yet.</td></tr>{% endfor %}</table></div>
+<div class="panel"><h2>Latest alerts</h2>
+{% for a in alerts %}<div class="alert {{ a.risk_level }}"><b>{{ a.title }}</b><br>{{ a.message }}</div>{% else %}
+<p class="muted">No alerts. HIGH/CRITICAL findings will appear here + Windows notification.</p>{% endfor %}</div>
+</div>
+{% endblock %}

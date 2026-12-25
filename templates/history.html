@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}History · SCA{% endblock %}{% block content %}
+<h1>Scan & Alert History</h1>
+<div class="panel"><h2>Alerts</h2>
+{% for a in alerts %}<div class="alert {{ a.risk_level }}"><b>#{{ a.id }} {{ a.title }}</b> — {{ a.message }}
+{% if not a.acknowledged %}<form method="post" action="/alerts/ack/{{ a.id }}" style="display:inline"><button>Acknowledge</button></form>{% else %}<span class="muted">(acked)</span>{% endif %}</div>
+{% else %}<p class="muted">No alerts.</p>{% endfor %}</div>
+<div class="panel"><h2>Scans</h2>
+<table><tr><th>ID</th><th>Module</th><th>Input</th><th>Level</th><th>Score</th><th>Reasons</th><th>Time</th></tr>
+{% for s in scans %}<tr><td>{{ s.id }}</td><td>{{ s.module }}</td><td class="cut">{{ s.input_summary }}</td>
+<td><span class="badge {{ s.risk_level }}">{{ s.risk_level }}</span></td><td>{{ s.risk_score }}</td><td class="cut">{{ s.reasons }}</td><td>{{ s.created_at }}</td></tr>{% else %}
+<tr><td colspan="7" class="muted">No scans.</td></tr>{% endfor %}</table></div>
+{% endblock %}

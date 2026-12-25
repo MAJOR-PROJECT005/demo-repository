@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Smart Cybersecurity Assistant{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="logo">🛡️ Smart Cybersecurity Assistant</div>
+  <nav>
+    <a href="/">Dashboard</a>
+    <a href="/phishing">Phishing</a>
+    <a href="/malware">Malware</a>
+    <a href="/network">Network</a>
+    <a href="/history">History</a>
+  </nav>
+</header>
+<main class="wrap">{% block content %}{% endblock %}</main>
+<footer class="foot">Localhost SOC · Static analysis only · Never executes uploads · Never scans unauthorized systems</footer>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

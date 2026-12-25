@@ -1,0 +1,98 @@
+{% extends "base.html" %}{% block title %}Phishing · SCA{% endblock %}{% block content %}
+<h1>Phishing Detection</h1>
+<div class="panel"><h2>🔗 Paste URL / Message</h2>
+<textarea id="ph-text" rows="4" placeholder="Paste suspicious URL or message…"></textarea>
+<div class="btnrow"><button class="btn" onclick="scanPhishing()">Scan</button></div>
+<div id="ph-out"></div></div>
+<div class="panel" id="gmail"><h2>📧 Gmail auto-scan</h2>
+{% if not gmail.configured %}
+  <p class="muted">{{ gmail.note }}</p>
+{% else %}
+  <div id="gmail-status" class="gmail-status" data-connected="{{ '1' if gmail.connected else '0' }}" data-expired="{{ '1' if gmail.expired else '0' }}">
+    {% if gmail.connected %}
+      <p><span class="badge SAFE">● Gmail Connected</span>
+      {% if gmail.email %}<span class="muted small"> {{ gmail.email }}</span>{% endif %}</p>
+    {% elif gmail.expired %}
+      <p><span class="badge HIGH">● Session expired</span>
+      <span class="muted small">Your Gmail authorization expired. Please reconnect.</span></p>
+    {% else %}
+      <p><span class="badge MEDIUM">● Not connected</span>
+      <span class="muted small">Connect Gmail to auto-scan your inbox.</span></p>
+    {% endif %}
+  </div>
+  <div class="btnrow" id="gmail-actions">
+    <div class="gm-controls">
+      <label class="muted small" for="gm-limit">Scan scope</label>
+      <select id="gm-limit" aria-label="Scan limit">
+        <option value="10" selected>Last 10 emails</option>
+        <option value="50">Last 50 emails</option>
+        <option value="100">Last 100 emails</option>
+        <option value="all">All matching emails</option>
+      </select>
+      <select id="gm-mailbox" aria-label="Mailbox">
+        <option value="inbox" selected>Inbox only</option>
+        <option value="all">All mail</option>
+      </select>
+      <select id="gm-newer" aria-label="Date range">
+        <option value="1d">Last 24 hours</option>
+        <option value="7d" selected>Last 7 days</option>
+        <option value="30d">Last 30 days</option>
+        <option value="">Any time</option>
+      </select>
+      <label class="muted small"><input type="checkbox" id="gm-unread"> Unread only</label>
+      <label class="muted small" title="Also scan Gmail Spam and Trash via includeSpamTrash"><input type="checkbox" id="gm-spam" checked> Include spam</label>
+    </div>
+    <div class="btnrow gm-auto">
+      <label class="muted small"><input type="checkbox" id="gm-auto" checked> Auto-scan (no refresh needed)</label>
+      <select id="gm-interval" aria-label="Auto refresh interval">
+        <option value="30">Every 30s</option>
+        <option value="60" selected>Every 1 min</option>
+        <option value="300">Every 5 min</option>
+      </select>
+      <span id="gm-auto-status" class="muted small" aria-live="polite"></span>
+    </div>
+    <div class="btnrow gm-auto">
+      <span id="gm-bg-status" class="muted small" aria-live="polite">Background guard: checking…</span>
+    </div>
+    <div class="btnrow gm-auto">
+      <span id="gm-ai-status" class="muted small" aria-live="polite">AI analysis: checking…</span>
+    </div>
+    <div class="btnrow">
+      <button type="button" class="btn btn-secondary" id="btn-gmail-bg-now" onclick="gmailBgRunNow()">Scan now (background)</button>
+      <button type="button" class="btn btn-secondary" id="btn-gmail-test" onclick="gmailTestAlert()">Test Windows alert</button>
+    </div>
+    <div class="btnrow gm-notify">
+      <span class="muted small">Windows notification for:</span>
+      <button type="button" class="lvl-btn" data-level="LOW" aria-pressed="false">Low</button>
+      <button type="button" class="lvl-btn" data-level="MEDIUM" aria-pressed="false">Medium</button>
+      <button type="button" class="lvl-btn active" data-level="HIGH" aria-pressed="true">High</button>
+      <button type="button" class="lvl-btn active" data-level="CRITICAL" aria-pressed="true">Critical</button>
+    </div>
+    <div class="btnrow">
+    {% if gmail.connected %}
+      <button class="btn" id="btn-gmail-scan" onclick="scanGmail()">Scan emails</button>
+      <button class="btn btn-secondary" id="btn-gmail-cancel" onclick="cancelGmailScan()" hidden>Cancel scan</button>
+      <a class="btn btn-secondary" id="btn-gmail-disconnect" href="/api/gmail/disconnect">Disconnect Gmail</a>
+    {% else %}
+      <a class="btn" id="btn-gmail-connect" href="/api/gmail/login">Connect Gmail (OAuth2)</a>
+      <button class="btn btn-secondary" id="btn-gmail-scan" onclick="scanGmail()">Scan emails</button>
+      <button class="btn btn-secondary" id="btn-gmail-cancel" onclick="cancelGmailScan()" hidden>Cancel scan</button>
+    {% endif %}
+    </div>
+  </div>
+  <div id="gmail-notice" class="muted small" aria-live="polite"></div>
+  <div id="gm-danger" class="gm-danger" hidden></div>
+  <div id="gm-out">
+    <div id="gm-loading" class="gm-loading" hidden><span class="spinner" aria-hidden="true"></span> <span id="gm-loading-text">Scanning…</span></div>
+    <div id="gm-progress" class="gm-progress" hidden><div id="gm-progress-bar" class="gm-progress-bar"></div></div>
+    <div id="gm-scope" class="muted small" aria-live="polite"></div>
+    <div id="gm-error" class="gm-error" hidden></div>
+    <div id="gm-empty" class="gm-empty">
+      <p class="muted">No emails scanned yet. {% if gmail.connected %}Auto-scan starts automatically — or choose a scope and click <b>“Scan emails”</b>.{% else %}Connect Gmail, then scan.{% endif %}</p>
+    </div>
+    <div id="gm-cards" class="gm-cards"></div>
+    <details id="gm-debug" class="gm-debug"><summary>Developer view (raw JSON)</summary><pre id="gm-raw"></pre></details>
+  </div>
+{% endif %}
+</div>
+{% endblock %}

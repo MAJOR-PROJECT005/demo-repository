@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}Network · SCA{% endblock %}{% block content %}
+<h1>Network Threat Detection</h1>
+<div class="cols">
+<div class="panel"><h2>🌐 IP / Domain</h2>
+<input id="net-target" placeholder="e.g. 8.8.8.8 or example.com">
+<input id="net-port" placeholder="port (optional)" type="number" min="1" max="65535">
+<div class="btnrow"><button class="btn" onclick="scanNetwork()">Check reputation</button></div>
+<div id="net-out"></div></div>
+<div class="panel"><h2>📦 PCAP upload</h2>
+<p class="muted">Passive capture summary only — no traffic is sent.</p>
+<input type="file" id="pcap-file" accept=".pcap,.cap"><button class="btn" onclick="scanPcap()">Analyze PCAP</button>
+<div id="pcap-out"></div></div>
+</div>
+{% endblock %}
